@@ -1084,7 +1084,7 @@
     scene.add(moonDirLight);
 
     // 跟隨星光光束前端移動的動態點光源
-    const spiralHeadLight = new THREE.PointLight(0x9be2ff, 0, 2.4, 1.5);
+    const spiralHeadLight = new THREE.PointLight(0x9be2ff, 0, 4.5, 1.2);
     scene.add(spiralHeadLight);
 
     // 樹頂水晶大星主光源
@@ -1182,7 +1182,40 @@
     baseGlowPlane.rotation.x = -Math.PI / 2;
     baseGlowPlane.position.y = 0.005;
     scene.add(baseGlowPlane);
+const trailGroundGlow =
+new THREE.Mesh(
 
+new THREE.PlaneGeometry(
+0.4,
+6
+),
+
+new THREE.MeshBasicMaterial({
+
+color:0x64d5ff,
+
+transparent:true,
+
+opacity:0,
+
+blending:
+THREE.AdditiveBlending,
+
+depthWrite:false
+
+})
+
+);
+
+trailGroundGlow.rotation.x =
+-Math.PI/2;
+
+trailGroundGlow.position.y =
+0.008;
+
+scene.add(
+trailGroundGlow
+);
     // 閃爍繁星系統 (1,800 顆星辰)
     const starCount = 1800;
     const starGeo = new THREE.BufferGeometry();
@@ -1380,9 +1413,9 @@
            float litFactor = smoothstep(normH - 0.05, normH + 0.04, uRevealHeight);
            float scanRim = exp(-pow((normH - uRevealHeight) * 18.0, 2.0)) * step(0.001, uRevealHeight) * (1.0 - smoothstep(0.98, 1.06, uRevealHeight));
 
-           vec3 illuminatedColor = gl_FragColor.rgb * 1.24 + vec3(0.06, 0.14, 0.22) * vBranchTip;
+           vec3 illuminatedColor = gl_FragColor.rgb * 0.82 + vec3(0.02, 0.05, 0.09) * vBranchTip;
            vec3 finalCol = illuminatedColor * (0.28 + 0.72 * litFactor);
-           finalCol += vec3(0.45, 0.78, 1.0) * scanRim * 0.75;
+           finalCol += vec3(0.18, 0.42, 0.75) * scanRim * 0.32;
            gl_FragColor = vec4(finalCol, gl_FragColor.a);
            #include <dithering_fragment>`
         );
@@ -1776,12 +1809,12 @@
      * ============================================================================
      */
     const groundPathPoints = [];
-    for (let i = 0; i <= 36; i++) {
-      const t = i / 36;
+    for (let i = 0; i <= 80; i++) {
+      const t = i / 80;
       const x = Math.sin(t * Math.PI * 1.5) * 0.65 * (1 - t) - 0.42 * (1 - t);
       const y = 0.022 + Math.sin(t * Math.PI) * 0.014;
       const z = -5.2 * (1 - t) + (TREE_MAX_RADIUS + 0.08) * t;
-      groundPathPoints.push(new THREE.Vector3(x, y, z));
+      groundPathPoints.push(new THREE.Vector3(0, 0.025, 2.8 - t*8.5));
     }
     const groundCurve = new THREE.CatmullRomCurve3(groundPathPoints);
 
@@ -1796,7 +1829,7 @@
     }
     const treeSpiralCurve = new THREE.CatmullRomCurve3(treeSpiralPoints);
 
-    const ribbonCount = 2400;
+    const ribbonCount = 240;
     const ribbonGeo = new THREE.BufferGeometry();
     const ribbonPos = new Float32Array(ribbonCount * 3);
     const ribbonSize = new Float32Array(ribbonCount);
@@ -1871,6 +1904,9 @@
       })
     );
     headStarSprite.scale.set(0.48, 0.48, 1);
+    headStarSprite.material.color.set(
+0x71d9ff
+);
     scene.add(headStarSprite);
 
     /**
@@ -2651,6 +2687,14 @@
           // 階段 1 (0 ~ 3 秒)：全黑背景，一束星光貼合雪地往前延伸至樹底
           const groundT = THREE.MathUtils.clamp(sceneElapsed / GROUND_DURATION, 0, 1);
           const headPoint = groundCurve.getPointAt(groundT);
+trailGroundGlow.material.opacity =
+0.35 * groundT;
+
+trailGroundGlow.scale.y =
+0.1 + groundT * 1.8;
+
+trailGroundGlow.position.z =
+1.35 - groundT * 4.5;
 
           ribbonMat.uniforms.uGlobalAlpha.value = Math.min(1, groundT * 4) * 0.96;
           headStarSprite.material.opacity = 1.0;
